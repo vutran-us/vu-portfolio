@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A capstone prototype for human-controlled municipal SOC alert triage, combining drift checks, a Random Forest, and bounded LLM ticket drafting.">
+<meta name="theme-color" content="#09110f">
+<title>Municipal SOC Triage — Vu Tran</title>
+<style>
+:root{color-scheme:dark;--bg:#09110f;--panel:#101c19;--panel2:#14231d;--muted:#a3b5ac;--text:#edf5ef;--line:#294038;--accent:#a8ec9f;--warn:#f2c879;--red:#ff9b91}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.wrap{width:min(1040px,calc(100% - 40px));margin:auto}.nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}.brand{text-decoration:none;color:var(--text);font-weight:800;letter-spacing:.04em}.brand span{color:var(--accent)}.back{font-size:.88rem;text-decoration:none;color:var(--muted)}.back:hover{color:var(--accent)}.hero{padding:74px 0 55px}.eyebrow,.label{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:750;color:var(--accent)}h1,h2,h3,p{margin-top:0}h1{max-width:850px;font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.04;letter-spacing:-.06em;margin:18px 0 22px}.lead{max-width:780px;color:#bdcec3;font-size:1.18rem}.chips{display:flex;gap:9px;flex-wrap:wrap;margin:27px 0}.chip{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:#bdcec3;font-size:.78rem}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.button{display:inline-flex;align-items:center;padding:11px 16px;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-size:.88rem;font-weight:700}.button.primary{background:var(--accent);color:#0b1b10;border-color:var(--accent)}.button:hover{transform:translateY(-2px)}.notice{margin:10px 0 0;padding:14px 17px;border-left:3px solid var(--warn);background:#171c17;color:#d4d1bd;font-size:.9rem}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:25px 0 52px}.metric{padding:19px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.metric strong{display:block;color:var(--accent);font-size:1.75rem;letter-spacing:-.04em}.metric span{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:5px}section{padding:52px 0;border-top:1px solid var(--line)}h2{font-size:clamp(1.9rem,3.5vw,2.8rem);letter-spacing:-.05em;line-height:1.15;margin:10px 0 20px}.section-intro{max-width:720px;color:var(--muted)}.split{display:grid;grid-template-columns:1fr 1fr;gap:28px}.panel{padding:24px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.panel h3{margin-bottom:9px;font-size:1.1rem}.panel p:last-child{margin-bottom:0}.panel p,.panel li{color:#bdcec3}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:25px}.step{position:relative;padding:17px 15px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:148px}.step b{display:block;color:var(--accent);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}.step strong{display:block;line-height:1.35}.step small{display:block;color:var(--muted);font-size:.8rem;line-height:1.45;margin-top:8px}.step.stop{border-color:#65423e}.step.stop b{color:var(--red)}.step.human{border-color:#695a35}.step.human b{color:var(--warn)}.caption{color:var(--muted);font-size:.83rem;margin-top:12px}.table-wrap{overflow-x:auto}.results{width:100%;border-collapse:collapse;margin-top:18px}.results th,.results td{text-align:left;vertical-align:top;padding:13px 12px;border-bottom:1px solid var(--line)}.results th{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.results td{font-size:.91rem;color:#dce8de}.results td:first-child{font-weight:700;color:var(--text);min-width:190px}.callout{padding:20px 22px;border:1px solid #4b6346;border-radius:8px;background:#122019;color:#d6e5d7}.callout strong{color:var(--accent)}.guard{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.guard article{padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.guard b{display:block;color:var(--accent);font-size:1.1rem;margin-bottom:7px}.guard p{color:var(--muted);font-size:.88rem;margin:0}.limits{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:20px 0 0;padding:0;list-style:none}.limits li{padding:14px 16px;border:1px solid var(--line);border-radius:7px;color:#bdcec3;background:var(--panel)}.limits li::before{content:"— ";color:var(--warn);font-weight:800}.summary{font-size:1.08rem;color:#d5e2d8;max-width:860px}.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:20px}.links a{text-decoration:none;font-weight:700;font-size:.9rem}.links a:hover{text-decoration:underline}footer{padding:28px 0 42px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);margin-top:30px}
+@media(max-width:760px){.wrap{width:min(100% - 30px,1040px)}.hero{padding:55px 0 38px}.metrics{grid-template-columns:repeat(2,1fr);padding-bottom:38px}.split,.limits{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.guard{grid-template-columns:1fr}.results th,.results td{padding:10px 8px}}@media(max-width:440px){.flow{grid-template-columns:1fr}.step{min-height:0}.back{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header class="wrap"><nav class="nav" aria-label="Main navigation"><a class="brand" href="index.html">VU<span>.</span> TRAN</a><a class="back" href="index.html#work">← Back to portfolio</a></nav></header>
+<main class="wrap">
+<header class="hero">
+<div class="eyebrow">Applied AI security · Capstone 8 / Project 7</div>
+<h1>Human-controlled SOC triage for a municipal environment</h1>
+<p class="lead">A reproducible prototype that turns network-flow alerts into review priorities and evidence-backed ticket drafts, with validation, drift checks, prompt-injection defenses, audit logging, and a required analyst approval gate.</p>
+<div class="chips"><span class="chip">Python · scikit-learn</span><span class="chip">Random Forest</span><span class="chip">LLM tool calling</span><span class="chip">Security guardrails</span><span class="chip">UNSW-NB15 benchmark</span></div>
+<div class="actions"><a class="button primary" href="https://github.com/vutran-us/industry-synthesis-project/tree/v1.0-submission">View released capstone ↗</a><a class="button" href="https://github.com/vutran-us/industry-synthesis-project/blob/v1.0-submission/module_summary.pdf">Read project paper ↗</a></div>
+<p class="notice"><strong>Evidence boundary:</strong> These are capstone prototype findings on the UNSW-NB15 benchmark. This system was not deployed in a municipal SOC, and the metrics are not production performance or a claim of operational readiness.</p>
+</header>
+
+<div class="metrics" aria-label="Selected test findings">
+<div class="metric"><strong>96.80%</strong><span>Recall at the validation-selected 0.65 threshold, measured on the benchmark test split</span></div>
+<div class="metric"><strong>82.40%</strong><span>Precision at the same threshold and test split</span></div>
+<div class="metric"><strong>31,127</strong><span>Exact train/test feature-overlap rows; unmatched subset recall was 92.71%</span></div>
+<div class="metric"><strong>0.30 / 200</strong><span>Prototype drift limit and minimum batch size; both require local calibration</span></div>
+</div>
+
+<section id="problem">
+<div class="eyebrow">01 / Problem</div><h2>Reduce alert review burden without giving the model authority.</h2>
+<p class="section-intro">A small municipal IT team may have more network-flow alerts than analysts can inspect promptly. Excess false alerts consume time and can put ordinary staff or resident activity under scrutiny; missed alerts can delay investigation. The prototype prioritizes flows for human review. It does not decide that an incident occurred.</p>
+<div class="split">
+<article class="panel"><h3>Design objective</h3><p>Validate each batch, detect material distribution changes, score flows, and prepare a bounded ticket draft with the evidence available to the workflow.</p></article>
+<article class="panel"><h3>Operational boundary</h3><p>No traffic blocking, firewall changes, user or personnel action, incident confirmation, or automatic release. A clean draft reaches an analyst for explicit approval; approval only records a simulated action.</p></article>
+</div>
+</section>
+
+<section id="architecture">
+<div class="eyebrow">02 / Architecture</div><h2>A pipeline with explicit stop points.</h2>
+<p class="section-intro">The integrated workflow combines reproducible ingestion and validation (P1), statistical checks and drift detection (P2), a thresholded classifier (P3), a ticket guardrail informed by generative-model failure modes (P5), and a bounded agent with human approval (P6). P4's image classifier was excluded because it does not fit tabular network-flow data.</p>
+<div class="flow" aria-label="Prototype processing stages">
+<div class="step"><b>1 · Validate</b><strong>Schema, ranges, categories</strong><small>Malformed rows or unseen categories are held for review.</small></div>
+<div class="step stop"><b>2 · Drift gate</b><strong>KS + total variation</strong><small>Halt when drift is at least 0.30 or batch size is below 200.</small></div>
+<div class="step"><b>3 · Score</b><strong>Random Forest at 0.65</strong><small>Below threshold: no alert. Service flags are contextual inputs.</small></div>
+<div class="step"><b>4 · Draft</b><strong>Bounded LLM agent</strong><small>One read-only tool; drafts use flow ID and score.</small></div>
+<div class="step stop"><b>5 · Check</b><strong>Evidence guardrail</strong><small>Rejects drafts that violate the ticket rules.</small></div>
+<div class="step human"><b>6 · Human gate</b><strong>Analyst approval required</strong><small>Only a simulated approval path follows an analyst decision.</small></div>
+<div class="step"><b>Across stages</b><strong>Audit records</strong><small>Stage outputs are logged for reconstruction in the prototype.</small></div>
+</div>
+<p class="caption">The release includes a Mermaid architecture diagram and the executed analysis notebook for the full implementation details.</p>
+</section>
+
+<section id="results">
+<div class="eyebrow">03 / Findings</div><h2>What the benchmark runs showed.</h2>
+<p class="section-intro">All figures below describe this project’s benchmark experiments. They should not be read as expected rates on municipal network traffic.</p>
+<div class="table-wrap"><table class="results">
+<thead><tr><th>Experiment</th><th>Observed result</th><th>Interpretation</th></tr></thead>
+<tbody>
+<tr><td>Random Forest, threshold 0.65</td><td>96.80% recall; 82.40% precision on the test split.</td><td>Threshold chosen using validation data to prioritize recall while limiting alert volume.</td></tr>
+<tr><td>Combined vote: model OR service flag</td><td>0 extra detections and 3,047 additional false positives.</td><td>Rejected as the default because it increased false alerts without adding detections in this test.</td></tr>
+<tr><td>Exact feature overlap</td><td>31,127 rows overlapped between train and test features. On the unmatched subset: 92.71% recall and 71.56% precision.</td><td>Overlap is a dataset evaluation caveat and may make the full test result optimistic for novel traffic.</td></tr>
+<tr><td>Synthetic distribution shift</td><td>The drift gate halted the shifted batch before scoring.</td><td>Demonstrates the configured stop path; the 0.30 limit and 200-row minimum are not calibrated operational thresholds.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="security">
+<div class="eyebrow">04 / Security &amp; governance</div><h2>Constrain the agent and keep decisions reviewable.</h2>
+<div class="guard">
+<article><b>Least privilege</b><p>One read-only tool, bounded orchestration, and a stage cap. The agent cannot block traffic or change infrastructure.</p></article>
+<article><b>Evidence check</b><p>Every generated ticket is checked before it can reach the analyst approval step; a failed check rejects the draft.</p></article>
+<article><b>Human accountability</b><p>An analyst must explicitly approve. A draft is not an incident finding, and an approval is simulated rather than sent to an external system.</p></article>
+</div>
+<div class="callout" style="margin-top:18px"><strong>Opt-in live drafting pilot:</strong> The documented run sends benchmark flow IDs and rounded scores, plus one synthetic injection control; it uses temperature 0 and is capped at 6 cases × 2 API calls. Live LLM output can vary and is not reproducible word-for-word. No production telemetry is represented in these results.</div>
+<p class="section-intro" style="margin-top:18px">Indirect prompt injection placed in tool data was not followed in the tested sample. This is a limited test observation, not proof that prompt injection is solved.</p>
+</section>
+
+<section id="limitations">
+<div class="eyebrow">05 / Limitations</div><h2>Where the evidence stops.</h2>
+<ul class="limits">
+<li>UNSW-NB15 is lab benchmark traffic with high attack prevalence; it is not representative of a municipal network.</li>
+<li>The drift limit (0.30) and minimum batch size (200) are prototype settings that need calibration on local traffic.</li>
+<li>Per-flow alerts overstate operational workload; incident-level grouping remains future measurement.</li>
+<li>The ticket checker has a known false negative involving a fabricated exfiltration claim. Human approval remains mandatory.</li>
+<li>Live drafting evidence is six cases per run: useful to expose a failure mode and test a mitigation, insufficient to estimate a general failure rate.</li>
+<li>No production deployment, integration, security certification, or operational effectiveness is claimed.</li>
+</ul>
+</section>
+
+<section id="summary">
+<div class="eyebrow">Recruiter summary</div><h2>Built for useful automation with clear limits.</h2>
+<p class="summary">Designed and evaluated an end-to-end municipal SOC triage prototype that integrates data validation, statistical drift checks, supervised alert scoring, a bounded LLM ticket-drafting agent, evidence-based output checks, and analyst approval. On the UNSW-NB15 test split, the Random Forest reached 96.80% recall and 82.40% precision at threshold 0.65. The work also identified train/test feature overlap, rejected a combined-vote strategy that added false positives without new detections, and documented both prompt-injection testing and a known guardrail false negative. Findings are benchmark-only; local calibration and human review are required before any operational use.</p>
+<div class="links"><a href="https://github.com/vutran-us/industry-synthesis-project/tree/v1.0-submission">Released source ↗</a><a href="https://github.com/vutran-us/industry-synthesis-project/blob/v1.0-submission/docs/architecture.md">Architecture diagram ↗</a><a href="https://github.com/vutran-us/industry-synthesis-project/blob/v1.0-submission/synthesis.ipynb">Executed notebook ↗</a><a href="https://github.com/vutran-us/industry-synthesis-project/blob/v1.0-submission/module_summary.pdf">Capstone paper ↗</a></div>
+</section>
+</main>
+<footer><div class="wrap">Vu Tran · Applied AI security · <a href="index.html">Portfolio home</a></div></footer>
+</body>
+</html>
